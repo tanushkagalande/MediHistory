@@ -5,7 +5,7 @@ MediHistory is a healthcare management system built using React and TypeScript. 
 ## Features
 
 - **Dashboard:** Overview of healthcare management activities.
-- **Patient Registration:** Register and store patient details.
+- **Patient Registration:** Register and store patient details..
 - **Patient Directory:** Search and view registered patients.
 - **Patient Profiles:** View, edit, and delete patient information.
 - **Appointments:** Schedule, update, and manage appointments.
