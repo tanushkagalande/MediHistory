@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital AI Feature Planner</title>
+<style>
+:root{--bg:#f4f7fb;--panel:#fff;--text:#172033;--muted:#64748b;--line:#e2e8f0;--primary:#315efb;--primary-soft:#edf2ff;--green:#15945a;--shadow:0 8px 30px rgba(15,23,42,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}.shell{max-width:1160px;margin:auto;padding:34px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:24px}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--primary)}
+h1{font-size:clamp(27px,4vw,39px);line-height:1.15;margin:8px 0}.sub{color:var(--muted);max-width:700px;margin:0}
+.tag{background:#eaf8f0;color:#14794b;padding:7px 12px;border-radius:999px;font-size:12px;font-weight:750;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:24px 0}
+.stat,.toolbar,.level,.feature{background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.stat{padding:17px 19px}.stat strong{display:block;font-size:27px;line-height:1.25}.stat span{font-size:12px;color:var(--muted)}
+.progress-wrap{background:#e6ebf3;height:9px;border-radius:20px;overflow:hidden;margin-top:15px}.progress{height:100%;width:0;background:var(--green);transition:width .25s}
+.toolbar{padding:15px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:18px;box-shadow:var(--shadow)}
+.search{flex:1;min-width:220px;border:1px solid var(--line);border-radius:10px;padding:11px 13px;outline:none;background:white}.search:focus{border-color:var(--primary);box-shadow:0 0 0 3px #315efb18}
+.filters{display:flex;gap:6px;flex-wrap:wrap}.filter,.action{border:1px solid var(--line);background:white;color:#334155;border-radius:9px;padding:8px 11px;cursor:pointer;font-size:13px;font-weight:650}
+.filter.active,.action.primary{background:var(--primary);border-color:var(--primary);color:white}.action:hover,.filter:hover{border-color:var(--primary)}
+.level{margin:14px 0;overflow:hidden;box-shadow:var(--shadow)}
+.level-head{padding:17px 19px;display:flex;justify-content:space-between;align-items:center;gap:14px;cursor:pointer}
+.level-title{font-weight:800;font-size:17px}.level-meta{color:var(--muted);font-size:12px;margin-top:3px}.count{font-size:12px;background:#f1f5f9;border-radius:20px;padding:5px 9px;color:#475569;white-space:nowrap}
+.level-body{padding:0 15px 15px;border-top:1px solid var(--line)}
+.feature{margin-top:11px;padding:13px 14px;box-shadow:none}
+.feature-top{display:flex;align-items:center;gap:11px}.feature-name{font-weight:700;flex:1}
+.check{width:18px;height:18px;accent-color:var(--green);cursor:pointer;flex:none}
+.how{border:1px solid #cbd5e1;background:#fff;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:750;color:#334155;cursor:pointer;white-space:nowrap}
+.how:hover{background:var(--primary-soft);border-color:#aabaff;color:var(--primary)}
+.description{color:var(--muted);font-size:13px;margin:9px 0 0 29px}
+.details{display:none;margin:13px 0 0 29px;padding:13px;background:#f8faff;border:1px solid #e5ebff;border-radius:10px}
+.details.open{display:block}.details h4{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#475569}.details p{margin:0 0 12px;font-size:13px}
+.tech{display:flex;flex-wrap:wrap;gap:6px}.tech span{font-size:11px;font-weight:700;background:#e9efff;color:#3150b9;padding:4px 8px;border-radius:20px}
+.footer-actions{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.empty{text-align:center;color:var(--muted);padding:35px}
+.note{font-size:12px;color:var(--muted);margin-top:22px;padding:14px 16px;border-left:3px solid #e3a52c;background:#fffaf0;border-radius:8px}
+@media(max-width:650px){.shell{padding:24px 13px 40px}header{display:block}.tag{display:inline-block;margin-top:14px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:22px}.level-head{padding:14px}.feature-top{flex-wrap:wrap}.how{margin-left:29px}.details{margin-left:0}.description{margin-left:29px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+ <div><div class="eyebrow">Project development roadmap</div><h1>Hospital AI Feature Planner</h1><p class="sub">Plan, build and track your AI-powered patient monitoring and hospital management system — one feature at a time.</p></div>
+ <span class="tag">10 development levels</span>
+</header>
+<section class="stats">
+ <div class="stat"><strong id="total">0</strong><span>Total features</span></div>
+ <div class="stat"><strong id="completed">0</strong><span>Completed features</span></div>
+ <div class="stat"><strong id="percent">0%</strong><span>Overall progress</span></div>
+</section>
+<div class="progress-wrap"><div class="progress" id="progress"></div></div>
+<div class="toolbar">
+ <input class="search" id="search" type="search" placeholder="Search features, technologies or descriptions..." aria-label="Search features">
+ <div class="filters" id="filters"><button class="filter active" data-level="all">All levels</button></div>
+</div>
+<main id="roadmap"></main>
+<div class="footer-actions">
+ <button class="action" id="reset">Reset progress</button>
+ <button class="action primary" id="export">Export checklist (.txt)</button>
+</div>
+<div class="note"><b>Healthcare safety:</b> Use patient consent, encryption, role-based access and audit logs. AI outputs should support clinical review, not diagnose patients or change prescriptions. Define an urgent escalation process with qualified healthcare professionals before using this with real patients.</div>
+</div>
+<script>
+const levels = [
+["Patient Data Management",[
+["Automatic Patient Registration","Create a patient record automatically when the receptionist submits the registration form.","Validate registration → generate patient ID → save the patient profile in the database.","FastAPI","PostgreSQL"],
+["Unique Patient ID","Generate a unique identifier for every patient.","Generate a UUID and enforce a unique database constraint.","Python UUID","PostgreSQL"],
+["Patient Medical History","Store previous diseases, treatments, surgeries and medical records.","Create a medical-history table linked to the patient ID, with access permissions.","PostgreSQL","SQLAlchemy"],
+["Patient Contact Information","Store email, phone number and address.","Add validated contact fields to the patient profile and protect access.","Pydantic","PostgreSQL"],
+["Doctor Assignment","Assign a doctor to every patient.","Create doctor-patient relationships and assignment APIs.","FastAPI","PostgreSQL"],
+["Appointment Management","Manage appointment dates, times and doctors.","Create appointment APIs and validate scheduling conflicts.","FastAPI","PostgreSQL"],
+["Prescription Management","Allow doctors to prescribe medicines.","Create prescription and prescription-item records with doctor authorization.","FastAPI","PostgreSQL"],
+["Treatment Start Date","Record the start of treatment.","Store the doctor-authorized treatment start date.","PostgreSQL"],
+["Treatment End Date","Record the expected end of treatment.","Store treatment duration and calculate its scheduled end date.","Python","PostgreSQL"],
+["Patient Status Management","Track active, under-treatment, recovery and discharged patients.","Implement a controlled patient-status workflow with a history of changes.","FastAPI","PostgreSQL"]]],
+["Automated Patient Communication",[
+["Automatic Welcome Email","Send a welcome email after registration.","Trigger a background email task after successful registration and consent.","Amazon SES","Celery"],
+["Automatic Treatment Notification","Inform patients about their treatment schedule.","Generate a notification using doctor-approved prescription information.","Email API","FastAPI"],
+["Daily Email Scheduling","Schedule daily patient emails.","Create monitoring schedules and recurring background jobs.","Celery","Redis"],
+["Personalized Emails","Include patient name, doctor and treatment information.","Use approved patient fields in secure email templates; avoid sensitive details in ordinary email.","Jinja2","Amazon SES"],
+["Daily Health Questions","Send daily health questions.","Create questionnaire templates and assign them according to the monitoring plan.","FastAPI","Celery"],
+["Medication Reminder","Remind patients about prescribed medicines.","Read active prescriptions and schedule reminders at doctor-specified times.","Celery","Redis"],
+["Appointment Reminders","Send appointment reminders.","Schedule notifications relative to appointment time.","Celery","Amazon SES"],
+["Follow-up Reminders","Remind patients about follow-up appointments.","Create follow-up scheduling and reminder jobs.","Celery"],
+["Email Response Collection","Collect patient responses.","Prefer an authenticated patient-portal form; securely process replies if email replies are supported.","FastAPI"],
+["Communication History","Store messages and patient responses.","Maintain a communication log with delivery and response status.","PostgreSQL"],
+["Automatic Retry","Retry failed email deliveries.","Use retry policies, exponential backoff and delivery tracking.","Celery"],
+["Unanswered Email Detection","Identify patients who have not responded.","Compare expected and received questionnaire submissions and create a follow-up task.","Python","PostgreSQL"]]],
+["Daily Patient Health Monitoring",[
+["Daily Health Questionnaire","Ask patients about their health.","Build configurable questionnaire forms and submission APIs.","React","FastAPI"],
+["Pain Level Tracking","Collect pain ratings from 1–10.","Store daily pain scores and display historical trends.","PostgreSQL"],
+["Fever Tracking","Ask patients about fever.","Record patient-reported fever and optional temperature measurements.","React","FastAPI"],
+["Sleep Monitoring","Collect sleep quality and duration.","Create sleep-duration and sleep-quality fields.","PostgreSQL"],
+["Food Intake Tracking","Ask whether patients are eating properly.","Create food-intake questionnaire fields.","React","FastAPI"],
+["Physical Activity Tracking","Collect daily activity information.","Record activity type, duration and patient-reported difficulty.","PostgreSQL"],
+["Medication Confirmation","Ask whether medicines were taken.","Generate dose-specific confirmation records with taken, missed or unsure statuses.","FastAPI","PostgreSQL"],
+["Side Effect Collection","Collect medicine side effects.","Create side-effect reporting forms and escalation rules for clinical review.","FastAPI"],
+["Recovery Progress Tracking","Track improvement or worsening.","Compare current and previous patient responses over time.","Python","Pandas"],
+["Daily Health Report","Generate a daily patient summary.","Aggregate questionnaire and medication data into a structured report.","Python"],
+["Health History Timeline","Display daily responses chronologically.","Create a timeline API and frontend visualization.","React","PostgreSQL"],
+["Missed Response Tracking","Identify patients who do not respond.","Run scheduled checks and create follow-up tasks.","Celery"]]],
+["Intelligent Medication Management",[
+["Medicine Database","Store medicine information.","Create medicine master data and prescription-item records.","PostgreSQL"],
+["Medicine Dosage Management","Store prescribed dosage.","Store dosage, unit, frequency and instructions exactly as prescribed.","FastAPI","PostgreSQL"],
+["Morning Medicine Schedule","Manage morning medicines.","Create dose-schedule records using the doctor's prescribed time.","Celery"],
+["Afternoon Medicine Schedule","Manage afternoon medicines.","Configure afternoon dose schedules from the prescription.","Celery"],
+["Night Medicine Schedule","Manage night medicines.","Configure night dose schedules from the prescription.","Celery"],
+["Medicine Start and End Dates","Track medicine duration.","Validate active prescription dates and schedule boundaries.","Python"],
+["Automatic Medicine Reminders","Send dose reminders.","Create reminder jobs for each scheduled dose.","Celery","Redis"],
+["Medicine Taken Confirmation","Record patient confirmation.","Build a dose confirmation form with taken, missed and unsure statuses.","React","FastAPI"],
+["Missed Medicine Detection","Identify missed doses.","Compare scheduled doses with patient confirmations and unknown statuses.","Python"],
+["Repeated Missed Dose Alert","Notify doctors about repeated missed doses.","Implement doctor-approved thresholds and clinical-review alerts.","FastAPI"],
+["Medicine Side Effect Monitoring","Collect side effects.","Associate reported symptoms with relevant prescription records for review.","PostgreSQL"],
+["Prescription Expiry Notification","Notify about prescription end dates.","Run scheduled expiry checks and notify the appropriate users.","Celery"],
+["Medication Adherence Report","Calculate reported adherence percentage.","Calculate confirmed taken doses divided by eligible scheduled doses; show unknown separately.","Python","Pandas"],
+["Doctor Prescription Updates","Update medication schedules.","Version prescriptions and update future reminders only after doctor approval.","FastAPI"]]],
+["AI-Based Patient Communication",[
+["Patient Context Understanding","Understand patient history and treatment context.","Retrieve authorized patient information and construct a controlled, patient-scoped model prompt.","Hugging Face","RAG"],
+["Personalized Question Generation","Generate relevant questions.","Use doctor-approved templates and patient context; route generated suggestions for approval.","FLAN-T5","LLM"],
+["Natural Language Understanding","Understand normal patient responses.","Tokenize and process patient messages using an NLP model.","Transformers"],
+["Patient Response Classification","Classify patient responses.","Fine-tune a text-classification model using clinically reviewed labels.","BERT","DistilBERT"],
+["Sentiment Analysis","Identify emotional tone.","Use an NLP sentiment classifier; do not treat sentiment as a diagnosis.","Transformers"],
+["Symptom Extraction","Extract symptoms from text.","Use named-entity recognition and clinical terminology mapping.","BERT","spaCy"],
+["Response Summarization","Summarize lengthy responses.","Generate concise summaries grounded in the original response.","T5","LLM"],
+["Follow-up Question Generation","Ask clarifying questions.","Use approved conversation rules and route generated questions for clinical approval where needed.","LLM"],
+["Multilingual Communication","Communicate in English, Hindi and Marathi.","Integrate translation and multilingual language models and validate medical terminology.","IndicTrans2","Transformers"],
+["Patient-Specific Conversation Memory","Maintain conversation context.","Retrieve relevant historical conversations with patient-scoped access controls.","PostgreSQL","RAG"],
+["Dynamic Question Scheduling","Adjust upcoming questions.","Use predefined clinical rules and doctor-approved monitoring plans.","Python"],
+["AI Conversation Summary","Summarize conversations for doctors.","Generate structured summaries and link observations to source responses.","LLM"]]],
+["AI-Based Health Risk Detection",[
+["Symptom Classification Model","Classify reported symptoms.","Build a supervised NLP classification pipeline using clinically reviewed labels.","BERT"],
+["Health Risk Classification","Categorize monitoring priority.","Train and validate a clinically reviewed risk-classification model.","Scikit-learn"],
+["Health Trend Analysis","Compare health responses over time.","Calculate trends using historical patient data.","Pandas"],
+["Abnormal Symptom Detection","Identify unusual patterns.","Combine clinically approved rules with anomaly detection and human review.","Scikit-learn"],
+["Recovery Pattern Analysis","Identify improving or worsening trends.","Analyze longitudinal symptom measurements and display uncertainty.","Pandas","ML"],
+["Patient Risk Scoring","Calculate monitoring priority.","Implement doctor-approved scoring rules with explainable outputs.","Python"],
+["Repeated Symptom Detection","Identify recurring symptoms.","Analyze symptom frequency and occurrence dates.","Pandas"],
+["Medication Non-Adherence Detection","Detect missed-dose patterns.","Build adherence analytics using confirmed, missed and unknown dose records.","Scikit-learn"],
+["Emergency Keyword Detection","Identify potentially urgent responses.","Use high-sensitivity keyword and classification checks with immediate escalation rules.","NLP"],
+["Automatic Doctor Alert","Notify doctors about concerning responses.","Create event-based alert generation, routing and delivery.","FastAPI","Celery"],
+["Alert Priority Classification","Organize alerts by urgency.","Apply clinically approved escalation categories and response-time policies.","Python"],
+["Risk Explanation","Explain why a patient was flagged.","Display contributing symptoms, dates and relevant source responses.","Python","LLM"]]],
+["AI Medical Image Monitoring",[
+["Initial Medical Image Upload","Allow doctors to upload reference images.","Build secure image-upload APIs and associate each image with a patient and clinical context.","FastAPI","AWS S3"],
+["Image Storage","Store medical photographs securely.","Use private cloud storage, encryption and access-controlled retrieval.","AWS S3"],
+["Image Date Tracking","Record upload dates.","Store timestamp, uploader, image purpose and metadata.","PostgreSQL"],
+["Daily Image Request","Request photographs according to a schedule.","Create image-monitoring tasks and reminders according to the clinician's plan.","Celery"],
+["Patient Image Upload","Allow patients to submit follow-up images.","Build a secure authenticated patient upload interface.","React","FastAPI"],
+["Image Quality Validation","Check photograph usability.","Check resolution, blur, lighting and framing using image-processing checks.","OpenCV"],
+["Image History","Display images chronologically.","Create an image-history endpoint and secure gallery.","React","FastAPI"],
+["Image Comparison","Compare photographs.","Normalize dimensions and perform image alignment before comparison.","OpenCV"],
+["Image Difference Detection","Identify visual differences.","Use image registration and difference maps; treat differences as observations, not diagnoses.","OpenCV"],
+["Computer Vision Integration","Analyze relevant visual characteristics.","Integrate an appropriate pretrained or fine-tuned vision model for the specific clinical task.","ViT","CNN"],
+["Abnormal Change Detection","Flag potentially concerning changes.","Train and validate a model on appropriately labelled clinical image datasets.","PyTorch"],
+["Image Analysis Report","Generate observations.","Combine image measurements with model outputs, confidence and uncertainty.","Python","LLM"],
+["Doctor Image Alert","Notify doctors about flagged images.","Create an alert with secure links to relevant images and prior comparisons.","FastAPI"],
+["Doctor Image Review","Allow doctors to confirm observations.","Build a review workflow for confirming, correcting or dismissing AI observations.","React","FastAPI"]]],
+["AI Doctor Assistant",[
+["Patient Summary Generation","Generate complete patient summaries.","Aggregate authorized patient records into a structured report with source links.","Python","LLM"],
+["Medical History Summarization","Summarize previous treatments.","Retrieve historical records and generate grounded summaries.","RAG","LLM"],
+["Daily Patient Report","Show daily changes.","Combine daily questionnaires, medication confirmations and monitoring events.","Python"],
+["Medication History Summary","Summarize medication adherence.","Aggregate dose confirmations and prescription changes.","Pandas"],
+["Image Progress Summary","Summarize visual changes.","Combine doctor-reviewed image observations and comparison history.","Vision","LLM"],
+["Patient Risk Overview","Display patients requiring attention.","Build an alert-priority dashboard with filters and review status.","React"],
+["AI Doctor Chatbot","Allow doctors to ask patient-related questions.","Build a role-protected RAG chatbot that retrieves only records the doctor is authorized to access.","LLM","LangChain"],
+["Medical Record Search","Search records in natural language.","Use embeddings and metadata-filtered retrieval with access checks.","FAISS","RAG"],
+["Patient Comparison Timeline","Compare historical information.","Create time-based comparison views for symptoms, medicines and observations.","React","Python"],
+["Clinical Review Recommendations","Suggest observations for doctors.","Generate suggestions based on approved guidance and available patient records.","LLM"],
+["Alert Explanation","Explain why patients were flagged.","Show model outputs and underlying source data.","Python"],
+["Doctor Feedback System","Collect doctor corrections.","Save reviewed outputs and feedback for evaluation and auditing.","PostgreSQL"]]],
+["Advanced Patient Management Automation",[
+["Patient Monitoring Agent","Manage daily monitoring schedules.","Create a controlled workflow orchestrator with explicit permissions and audit logs.","Python"],
+["Medication Monitoring Agent","Monitor dose confirmations.","Create a dedicated medication-monitoring service that cannot change prescriptions.","Python"],
+["Health Analysis Agent","Analyze patient responses.","Call approved NLP and analysis pipelines and return traceable results.","LLM","ML"],
+["Image Monitoring Agent","Manage image collection and comparison.","Connect image workflows and image-analysis services.","OpenCV"],
+["Doctor Notification Agent","Manage doctor alerts.","Create notification routing, escalation and delivery logic.","Celery"],
+["Appointment Follow-up Agent","Coordinate reminders.","Connect appointment schedules to communication jobs.","FastAPI"],
+["Patient Recovery Tracking Agent","Track progress over time.","Aggregate historical monitoring observations and clinician-reviewed outcomes.","Python"],
+["Missed Communication Agent","Follow up with nonresponders.","Create reminder workflows with retry and opt-out logic.","Celery"],
+["Multi-Agent Coordination","Exchange relevant information.","Use a central orchestrator, scoped tools and strict permission boundaries.","LangGraph"],
+["Automatic Workflow Execution","Trigger approved actions.","Build event-driven workflows with idempotency, approval gates and audit logging.","FastAPI"],
+["Doctor Approval Workflow","Require approval for clinical actions.","Create review, approval and rejection states with timestamps and actor identity.","PostgreSQL"],
+["Patient Discharge Monitoring","Continue monitoring after discharge when prescribed.","Create a clinician-approved post-discharge monitoring plan.","FastAPI"],
+["Treatment Completion Tracking","Identify completed treatment schedules.","Check treatment dates and doctor-approved completion status.","Python"],
+["Long-Term Patient Monitoring","Maintain ongoing monitoring.","Build recurring monitoring plans with review dates and consent controls.","Celery"]]],
+["Advanced AI Healthcare Intelligence",[
+["Predictive Recovery Analytics","Estimate recovery trends.","Develop and clinically validate longitudinal prediction models before use.","Scikit-learn"],
+["Patient Readmission Risk Analysis","Estimate readmission risk.","Train and validate models on suitable, representative hospital datasets.","XGBoost"],
+["Personalized Monitoring Frequency","Suggest monitoring frequency.","Build a recommendation engine that requires doctor approval.","ML"],
+["Medical Image Segmentation","Identify relevant image regions.","Train or fine-tune segmentation models using annotated clinical images.","U-Net"],
+["Multimodal AI","Analyze text, images and structured data.","Build a multimodal fusion pipeline with modality-specific validation.","PyTorch"],
+["Voice-Based Patient Interaction","Allow voice responses.","Build a secure audio interaction interface with consent and accessibility controls.","Whisper"],
+["Speech-to-Text Integration","Convert voice to text.","Integrate speech recognition and verify transcription quality.","Whisper"],
+["Text-to-Speech Integration","Read questions aloud.","Integrate text-to-speech services for accessible patient communication.","TTS"],
+["Medical Document Understanding","Extract medical document information.","Build OCR and structured extraction pipelines with human verification.","PaddleOCR"],
+["Medical Report Comparison","Compare previous and current reports.","Extract structured metrics and compare values, units and dates.","Python"],
+["Hospital-Wide Analytics","Analyze hospital trends.","Create aggregated analytics with access controls and de-identification.","Pandas"],
+["AI Model Performance Monitoring","Monitor model performance.","Track latency, errors, drift and model metrics.","MLflow"],
+["Continuous Model Evaluation","Evaluate model quality.","Create versioned evaluation datasets and clinical-review pipelines.","DVC","MLflow"],
+["Explainable AI","Explain model outputs.","Use feature attribution and evidence-linked explanations where appropriate.","SHAP"]]]
+];
+
+const storageKey = "hospital-ai-planner-v1";
+let completed = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+let activeLevel = "all";
+const total = levels.reduce((sum, level) => sum + level[1].length, 0);
+const roadmap = document.getElementById("roadmap");
+const search = document.getElementById("search");
+const filters = document.getElementById("filters");
+
+function updateStats(){
+ const count=completed.size, pct=Math.round(count/total*100);
+ document.getElementById("total").textContent=total;
+ document.getElementById("completed").textContent=count;
+ document.getElementById("percent").textContent=pct+"%";
+ document.getElementById("progress").style.width=pct+"%";
+ localStorage.setItem(storageKey,JSON.stringify([...completed]));
+}
+function renderFilters(){
+ for(let i=0;i<levels.length;i++){
+  const b=document.createElement("button");b.className="filter";b.dataset.level=String(i);b.textContent="Level "+(i+1);
+  b.addEventListener("click",()=>{activeLevel=activeLevel===String(i)?"all":String(i);renderFilters();render();});
+  filters.appendChild(b);
+ }
+ [...filters.children].forEach(b=>b.classList.toggle("active",b.dataset.level===activeLevel));
+}
+function render(){
+ roadmap.innerHTML="";
+ const term=search.value.trim().toLowerCase();
+ let found=0;
+ levels.forEach(([title,items],li)=>{
+  if(activeLevel!=="all"&&activeLevel!==String(li))return;
+  const matches=items.map((item,ii)=>({item,ii})).filter(({item})=>item.join(" ").toLowerCase().includes(term));
+  if(!matches.length)return;
+  found+=matches.length;
+  const section=document.createElement("section");section.className="level";
+  const head=document.createElement("div");head.className="level-head";
+  const doneHere=items.filter((_,ii)=>completed.has(`${li}-${ii}`)).length;
+  head.innerHTML=`<div><div class="level-title">Level ${li+1} – ${title}</div><div class="level-meta">${doneHere} of ${items.length} features completed</div></div><span class="count">${matches.length} features　⌄</span>`;
+  const body=document.createElement("div");body.className="level-body";
+  head.addEventListener("click",()=>{body.hidden=!body.hidden;head.querySelector(".count").textContent=`${matches.length} features　${body.hidden?"⌄":"⌃"}`;});
+  matches.forEach(({item,ii})=>{
+   const [name,desc,how,...tech]=item, key=`${li}-${ii}`;
+   const card=document.createElement("article");card.className="feature";
+   const top=document.createElement("div");top.className="feature-top";
+   const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.className="check";checkbox.checked=completed.has(key);checkbox.setAttribute("aria-label","Mark "+name+" completed");
+   checkbox.addEventListener("change",()=>{checkbox.checked?completed.add(key):completed.delete(key);updateStats();render();});
+   const label=document.createElement("span");label.className="feature-name";label.textContent=name;
+   const button=document.createElement("button");button.className="how";button.textContent="How to achieve ▾";
+   const details=document.createElement("div");details.className="details";
+   const h=document.createElement("h4");h.textContent="Implementation approach";
+   const p=document.createElement("p");p.textContent=how;
+   const th=document.createElement("h4");th.textContent="Suggested technologies";
+   const chips=document.createElement("div");chips.className="tech";
+   tech.forEach(t=>{const chip=document.createElement("span");chip.textContent=t;chips.appendChild(chip);});
+   details.append(h,p,th,chips);
+   button.addEventListener("click",()=>{const open=details.classList.toggle("open");button.textContent=open?"Hide implementation ▴":"How to achieve ▾";});
+   top.append(checkbox,label,button);
+   const description=document.createElement("p");description.className="description";description.textContent=desc;
+   card.append(top,description,details);body.appendChild(card);
+  });
+  section.append(head,body);roadmap.appendChild(section);
+ });
+ if(!found)roadmap.innerHTML='<div class="empty">No matching features found. Try another search.</div>';
+}
+search.addEventListener("input",render);
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Reset all completed-feature progress?")){completed.clear();updateStats();render();}});
+document.getElementById("export").addEventListener("click",()=>{
+ const lines=["HOSPITAL AI FEATURE PLANNER",""];
+ levels.forEach(([title,items],li)=>{lines.push(`LEVEL ${li+1} – ${title}`);items.forEach(([name,desc,how,...tech],ii)=>lines.push(`${completed.has(`${li}-${ii}`)?"[x]":"[ ]"} ${name}\n    ${desc}\n    How: ${how}\n    Technologies: ${tech.join(", ")}`));lines.push("");});
+ const blob=new Blob([lines.join("\n")],{type:"text/plain"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="hospital-ai-development-checklist.txt";a.click();URL.revokeObjectURL(url);
+});
+renderFilters();render();updateStats();
+</script>
+</body>
+</html>
